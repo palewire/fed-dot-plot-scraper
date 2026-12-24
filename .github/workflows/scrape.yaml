@@ -17,22 +17,26 @@ jobs:
         name: Checkout
         uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: '3.10'
-          cache: 'pipenv'
+          # Exact uv version. Bump by hand; Dependabot does not track it.
+          version: "0.13.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
 
-      - name: Install pipenv
-        run: curl https://raw.githubusercontent.com/pypa/pipenv/master/get-pipenv.py | python
+      - id: install-python
+        name: Install Python
+        run: uv python install 3.13
         shell: bash
 
       - id: install-python-dependencies
         name: Install Python dependencies
-        run: pipenv sync
+        run: uv sync --locked --no-dev --python 3.13
         shell: bash
 
       - name: Run scrape command
-        run: pipenv run python -m src.scrape > data/dotplot.csv
+        run: uv run --no-sync python -m src.scrape > data/dotplot.csv
         shell: bash
 
       - name: Datestamp

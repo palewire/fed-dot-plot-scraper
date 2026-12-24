@@ -39,4 +39,4 @@ uv run python -m src.scrape > output.csv
 
 Run `make bootstrap` to set up a checkout, `make check` for quick checks and `make verify` before opening a pull request. See [AGENTS.md](AGENTS.md) for the full guide.
 
-The daily scrape in `.github/workflows/scrape.yaml` still installs from the `Pipfile`.
+The daily scrape in `.github/workflows/scrape.yaml` installs from `uv.lock`, the same lock file used for development.
