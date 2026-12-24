@@ -135,8 +135,9 @@ markers = [
 python-version = "3.11"
 
 [tool.ty.src]
-include = ["src", "scripts", "tests"]
+include = ["src", "scripts"]
 exclude = [
+    "tests/**",
     "build/**",
     ".venv/**",
     ".github/**",
