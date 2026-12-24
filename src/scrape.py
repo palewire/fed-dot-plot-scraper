@@ -150,11 +150,8 @@ def _parse_source_url(url: str, date: datetime) -> pd.DataFrame:
     # Add the date to the DataFrame.
     df["date"] = date
 
-    # Rename the first column to "midpoint".
-    df.rename(columns={df.columns[0]: "midpoint"}, inplace=True)
-
-    # Return the result.
-    return df
+    # Rename the first column to "midpoint" and return the result.
+    return df.rename(columns={df.columns[0]: "midpoint"})
 
 
 if __name__ == "__main__":
