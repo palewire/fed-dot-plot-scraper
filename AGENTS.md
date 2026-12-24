@@ -12,8 +12,7 @@ or published to PyPI.
 - `tests/`: Offline tests. Tests must never call the Federal Reserve website.
 - `.github/workflows/scrape.yaml`: The daily scrape (see below).
 - `.github/workflows/continuous-deployment.yaml`: Checks and tests on every push.
-- `pyproject.toml` and `uv.lock`: Dependencies and tool settings for development.
-- `Pipfile` and `Pipfile.lock`: Still used by the scheduled scrape (see below).
+- `pyproject.toml` and `uv.lock`: Dependencies and tool settings, used by both development and the scheduled scrape.
 
 ## Protected: the scheduled scrape
 
@@ -25,8 +24,8 @@ uploads `data/` to biglocalnews.org using the `BLN_API_TOKEN` and
 - Do not change its schedule, secrets, output files, or what it does without a
   person's explicit approval.
 - Never dispatch it. Never edit files in `data/` by hand.
-- It installs from the `Pipfile`, not `uv.lock`. If you change the scraper's
-  dependencies, update both until the workflow moves to uv, and ask first.
+- It installs from `uv.lock` (runtime dependencies only). If you change the
+  scraper's dependencies, ask first: the next scheduled run uses them.
 - Merging to `main` does not run the scrape, but the next scheduled run uses
   whatever is on `main`.
 
