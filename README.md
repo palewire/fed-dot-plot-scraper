@@ -17,20 +17,26 @@ Move into the directory.
 cd fed-dot-plot-scraper
 ```
 
-Install the dependencies.
+Install the dependencies with [uv](https://docs.astral.sh/uv/).
 
 ```bash
-pipenv install --dev
+uv sync
 ```
 
 Run the scraper.
 
 ```bash
-pipenv run python -m src.scrape
+uv run python -m src.scrape
 ```
 
 That will output a CSV to the shell. You can write it to a file like this:
 
 ```bash
-pipenv run python -m src.scrape > output.csv
+uv run python -m src.scrape > output.csv
 ```
+
+## Contributing
+
+Run `make bootstrap` to set up a checkout, `make check` for quick checks and `make verify` before opening a pull request. See [AGENTS.md](AGENTS.md) for the full guide.
+
+The daily scrape in `.github/workflows/scrape.yaml` still installs from the `Pipfile`.

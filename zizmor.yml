@@ -1,0 +1,9 @@
+rules:
+  # Keep version-tagged Actions references until the template adopts SHA pinning.
+  unpinned-uses:
+    disable: true
+  # The scheduled scrape commits and pushes its results with the checkout's own
+  # credentials, so it must keep them. Not changed on purpose.
+  artipacked:
+    ignore:
+      - scrape.yaml
