@@ -5,16 +5,22 @@ When run from the command line this script will scrape the projections and print
 Example usage:
     $ python src/scrape.py > data/output.csv
 """
+
 from __future__ import annotations
 
 import sys
-from datetime import datetime
+from typing import TYPE_CHECKING, cast
 
 import pandas as pd
 from bs4 import BeautifulSoup
 from slugify import slugify
 
 from src import utils
+
+if TYPE_CHECKING:
+    from datetime import datetime
+
+    from bs4 import Tag
 
 
 def scrape() -> pd.DataFrame:
@@ -44,12 +50,12 @@ def scrape() -> pd.DataFrame:
     big_df = pd.concat(df_list)
 
     # Reorder the columns.
-    col_order = ["date", "midpoint"] + sorted(
-        [col for col in big_df if col not in ["date", "midpoint"]]
-    )
+    col_order = ["date", "midpoint"] + sorted([
+        col for col in big_df if col not in ["date", "midpoint"]
+    ])
 
     # Return the result.
-    return big_df[col_order]
+    return cast("pd.DataFrame", big_df[col_order])
 
 
 def _get_source_urls() -> pd.DataFrame:
@@ -71,22 +77,21 @@ def _get_source_urls() -> pd.DataFrame:
     # Parse the HTML and extract the URLs.
     soup = BeautifulSoup(html, "html.parser")
     target_links = soup.find_all(
-        "a", href=lambda href: href and "fomcprojtabl" in href and ".htm" in href
+        "a",
+        href=lambda href: bool(href and "fomcprojtabl" in href and ".htm" in href),
     )
 
     # Convert the list of URLs into a DataFrame.
     df = pd.DataFrame(
-        dict(url=f"https://www.federalreserve.gov{a['href']}") for a in target_links
+        {"url": f"https://www.federalreserve.gov{a['href']}"} for a in target_links
     )
 
     # Parse the date from the URL.
     df["date"] = df.url.apply(utils.parse_date)
 
     # Sort the DataFrame by date.
-    sorted_df = df.sort_values("date")
-
     # Return the result.
-    return sorted_df
+    return df.sort_values("date")
 
 
 def _parse_source_url(url: str, date: datetime) -> pd.DataFrame:
@@ -106,19 +111,24 @@ def _parse_source_url(url: str, date: datetime) -> pd.DataFrame:
     # Find the table with the projections.
     target_h4 = soup.find(
         ["h4", "h5"],
-        string=lambda text: text
-        and "assessments of appropriate monetary policy" in text.lower(),
+        string=lambda text: bool(
+            text and "assessments of appropriate monetary policy" in text.lower()
+        ),
     )
-    target_table = target_h4.find_next("table")
+    # The page layout is trusted; a missing table still fails loudly below.
+    target_table = cast("Tag", cast("Tag", target_h4).find_next("table"))
 
     # Extract the headers from the table.
-    headers = [utils.safestr(th.text) for th in target_table.thead.tr.find_all("th")]
+    headers = [
+        utils.safestr(th.text)
+        for th in cast("Tag", cast("Tag", target_table.thead).tr).find_all("th")
+    ]
 
     # Create a list to hold the rows.
     row_list = []
 
     # Loop through the rows
-    for tr in target_table.tbody.find_all("tr"):
+    for tr in cast("Tag", target_table.tbody).find_all("tr"):
         # Create a dictionary to hold the row data.
         row_dict = {}
 
